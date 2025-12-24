@@ -1,0 +1,27 @@
+{
+  "manifest_version": 3,
+  "name": "IMDb Random Watchlist Selector",
+  "version": "1.0",
+  "description": "Randomly select a movie from your IMDb watchlist.",
+  "permissions": [
+    "activeTab",
+    "scripting"
+  ],
+  "host_permissions": [
+    "https://www.imdb.com/*"
+  ],
+  "content_scripts": [
+    {
+      "matches": [
+        "https://www.imdb.com/user/*/watchlist*",
+        "https://www.imdb.com/list/*",
+        "https://www.imdb.com/chart/*"
+      ],
+      "js": ["content.js"],
+      "css": ["styles.css"]
+    }
+  ],
+  "action": {
+    "default_title": "Random IMDb Selector"
+  }
+}

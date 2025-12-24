@@ -1,0 +1,69 @@
+// IMDb Random Selector - Content Script\
+
+const containerTestId = 'list-page-atf-right-block';
+
+function init() {
+    console.log("IMDb Random Selector: Initializing...");
+
+    const container = document.querySelector(`[data-testid="${containerTestId}"]`);
+    if (!container) {
+        console.error(`IMDb Random Selector: Container with data-testid='${containerTestId}' not found.`);
+        return;
+    }
+
+    // Check if button already exists to prevent duplicates
+    if (document.getElementById('imdb-random-selector-btn')) return;
+
+    const button = document.createElement('button');
+    button.id = 'imdb-random-selector-btn';
+    button.innerHTML = '<svg version="1.1" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" class="ipc-btn__icon--pre ipc-icon" style="margin-right: 8px;"><g transform="translate(3, 3) scale(0.75)"><path d="M0 0 C0.98484375 -0.00128906 1.9696875 -0.00257812 2.984375 -0.00390625 C4.02078125 -0.00003906 5.0571875 0.00382812 6.125 0.0078125 C7.67960938 0.00201172 7.67960938 0.00201172 9.265625 -0.00390625 C10.25046875 -0.00261719 11.2353125 -0.00132813 12.25 0 C13.16007812 0.00112793 14.07015625 0.00225586 15.0078125 0.00341797 C17.125 0.1328125 17.125 0.1328125 18.125 1.1328125 C18.2241657 2.75538794 18.25579777 4.38221081 18.2578125 6.0078125 C18.25974609 7.48507812 18.25974609 7.48507812 18.26171875 8.9921875 C18.25785156 10.02859375 18.25398438 11.065 18.25 12.1328125 C18.25580078 13.68742188 18.25580078 13.68742188 18.26171875 15.2734375 C18.26042969 16.25828125 18.25914063 17.243125 18.2578125 18.2578125 C18.25668457 19.16789062 18.25555664 20.07796875 18.25439453 21.015625 C18.125 23.1328125 18.125 23.1328125 17.125 24.1328125 C15.50242456 24.2319782 13.87560169 24.26361027 12.25 24.265625 C11.26515625 24.26691406 10.2803125 24.26820312 9.265625 24.26953125 C8.22921875 24.26566406 7.1928125 24.26179688 6.125 24.2578125 C4.57039062 24.26361328 4.57039062 24.26361328 2.984375 24.26953125 C1.99953125 24.26824219 1.0146875 24.26695313 0 24.265625 C-0.91007813 24.26449707 -1.82015625 24.26336914 -2.7578125 24.26220703 C-4.875 24.1328125 -4.875 24.1328125 -5.875 23.1328125 C-5.9741657 21.51023706 -6.00579777 19.88341419 -6.0078125 18.2578125 C-6.00910156 17.27296875 -6.01039063 16.288125 -6.01171875 15.2734375 C-6.00785156 14.23703125 -6.00398437 13.200625 -6 12.1328125 C-6.00580078 10.57820312 -6.00580078 10.57820312 -6.01171875 8.9921875 C-6.01042969 8.00734375 -6.00914062 7.0225 -6.0078125 6.0078125 C-6.00668457 5.09773437 -6.00555664 4.18765625 -6.00439453 3.25 C-5.75735363 -0.79214854 -3.51772145 0.00435978 0 0 Z M-3.875 2.1328125 C-3.875 8.7328125 -3.875 15.3328125 -3.875 22.1328125 C2.725 22.1328125 9.325 22.1328125 16.125 22.1328125 C16.125 15.5328125 16.125 8.9328125 16.125 2.1328125 C9.525 2.1328125 2.925 2.1328125 -3.875 2.1328125 Z " fill="currentColor" transform="translate(5.875,-0.1328125)"/><path d="M0 0 C1.32 0 2.64 0 4 0 C4 1.32 4 2.64 4 4 C2.68 4 1.36 4 0 4 C0 2.68 0 1.36 0 0 Z " fill="currentColor" transform="translate(16,16)"/><path d="M0 0 C1.32 0 2.64 0 4 0 C4 1.32 4 2.64 4 4 C2.68 4 1.36 4 0 4 C0 2.68 0 1.36 0 0 Z " fill="currentColor" transform="translate(4,16)"/><path d="M0 0 C1.32 0 2.64 0 4 0 C4 1.32 4 2.64 4 4 C2.68 4 1.36 4 0 4 C0 2.68 0 1.36 0 0 Z " fill="currentColor" transform="translate(10,10)"/><path d="M0 0 C1.32 0 2.64 0 4 0 C4 1.32 4 2.64 4 4 C2.68 4 1.36 4 0 4 C0 2.68 0 1.36 0 0 Z " fill="currentColor" transform="translate(16,4)"/><path d="M0 0 C1.32 0 2.64 0 4 0 C4 1.32 4 2.64 4 4 C2.68 4 1.36 4 0 4 C0 2.68 0 1.36 0 0 Z " fill="currentColor" transform="translate(4,4)"/></g></svg><span class="ipc-btn__text"><div class="sc-4fa40e0f-0 ivIXlB">Select random</div><div class="sc-4fa40e0f-1 kbCNwu">Randomly selects a movie from list.</div></span>';
+    button.className = 'ipc-btn ipc-btn--full-width ipc-btn--core-accent1 ipc-btn--large-height ipc-btn--theme-baseAlt ipc-btn--button-radius'; // Try to mimic some IMDb classes if possible, or just use our own.
+    // Actually, let's use our own class for reliable styling and avoid IMDb's complex class updates.
+    button.classList.add('irs-random-btn');
+
+    button.addEventListener('click', selectRandomMovie);
+
+    // Insert button at the end of the container
+    container.appendChild(button);
+    console.log("IMDb Random Selector: Button injected.");
+}
+
+function selectRandomMovie() {
+    // Selector for list items: li.ipc-metadata-list-summary-item
+    const items = document.querySelectorAll('li.ipc-metadata-list-summary-item');
+    
+    if (items.length === 0) {
+        alert("No movies found in this list!");
+        return;
+    }
+
+    // Remove previous highlights
+    document.querySelectorAll('.irs-highlighted').forEach(el => {
+        el.classList.remove('irs-highlighted');
+    });
+
+    const randomIndex = Math.floor(Math.random() * items.length);
+    const selectedItem = items[randomIndex];
+
+    // Scroll to the item
+    selectedItem.scrollIntoView({ behavior: 'smooth', block: 'center' });
+
+    // Highlight
+    selectedItem.classList.add('irs-highlighted');
+}
+
+// Run init when DOM is ready
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+} else {
+    init();
+}
+
+// Observe for dynamic changes (IMDb is a SPA often)
+const observer = new MutationObserver((mutations) => {
+    if (!document.getElementById('imdb-random-selector-btn')) {
+        init();
+    }
+});
+
+observer.observe(document.body, { childList: true, subtree: true });
